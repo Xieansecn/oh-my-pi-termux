@@ -11,8 +11,10 @@ readonly BIONIC_ERR='requires native Termux/Android arm64 with Bionic libc (not 
 ROOT="$(cd "$(dirname "$0")" && pwd -P)"
 # Product source; override UPSTREAM_REPO for a fork that carries the same patch.
 UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/can1357/oh-my-pi.git}"
-# Bundled patch targets v19.2.1; override UPSTREAM_REF only for a matching ref.
-UPSTREAM_REF="${UPSTREAM_REF:-v19.2.1}"
+# Bundled patch targets v19.3.0; override UPSTREAM_REF only for a matching ref.
+UPSTREAM_REF="${UPSTREAM_REF:-v19.3.0}"
+# Patch version defaults to the ref tag without its leading `v`; override for a non-tag ref.
+PATCH_VERSION="${PATCH_VERSION:-${UPSTREAM_REF#v}}"
 # Repo-local build cache keeps rebuilds idempotent; override SRC to share a checkout.
 SRC="${SRC:-$ROOT/.build/oh-my-pi}"
 # Explicit NAPI wins; PATH shim is next on Termux, then the known cached tool path.
@@ -25,14 +27,15 @@ if [[ -z "${NAPI:-}" ]]; then
 fi
 # Derived from SRC so one override moves source and output; override OUT independently if needed.
 OUT="${OUT:-$SRC/packages/natives/native/android-build}"
-# Shipped with this repo and tied to UPSTREAM_REF; not user-selectable.
-PATCH="$ROOT/patches/android-bionic-build-v19.2.1.patch"
+# Shipped with this repo; older versions stay alongside for reproducible builds.
+PATCH="$ROOT/patches/android-bionic-build-v${PATCH_VERSION}.patch"
 # Product artifact filename in OUT; derived from OUT.
 ADDON="$OUT/pi_natives.android-arm64.node"
 
 readonly ROOT
 readonly UPSTREAM_REPO
 readonly UPSTREAM_REF
+readonly PATCH_VERSION
 readonly SRC
 readonly NAPI
 readonly OUT

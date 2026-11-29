@@ -23,7 +23,7 @@
 
 ## build.sh
 
-- 产品默认值（upstream repo/ref、仓库本地缓存与源码目录、NAPI 解析、输出目录）可用显式环境变量覆盖；补丁与 addon 文件名是产品常量。
+- 产品默认值（upstream repo/ref、仓库本地缓存与源码目录、NAPI 解析、输出目录）可用显式环境变量覆盖；补丁版本从 `UPSTREAM_REF` 推导并可显式覆盖，addon 文件名是产品常量。
 - 校验产物为 ARM aarch64、Bionic `libc.so`（不得含 `libc.so.6`）、版本戳匹配源码、可被 Bun 加载；最后打印产物绝对路径。
 - 构建只生成 `.node`。
 
@@ -37,9 +37,9 @@
 
 ## GitHub Actions
 
-- 使用 `workflow_dispatch` 手动触发；仅 `upstream_repo`、`upstream_ref`、`android_platform`、`src_dir`、`out_dir` 可覆盖。
+- 使用 `workflow_dispatch` 手动触发；仅 `patch_version`、`upstream_repo`、`upstream_ref`、`android_platform`、`src_dir`、`out_dir` 可覆盖。
 - `upstream_repo` 接受 `owner/repo` 或 GitHub URL；先归一化为 `owner/repo` 再传给 `actions/checkout`。
-- 补丁路径与目标 triple 是产品常量，不是输入，也不允许覆盖。
+- `patch_version` 是 choice，决定补丁文件；`upstream_ref` 为空时取 `v<patch_version>`，非空时必须一致。目标 triple 是产品常量，不是输入。
 - 在 GitHub-hosted Linux 上用 NDK 交叉编译；不调用 `build.sh`。
 - NDK r30 是固定产品常量；API 24 与 16 KiB 对齐 flags 是固定常量；来源信息写入 run summary。
 - 只上传 `pi_natives.android-arm64.node`；不打包 npm 包、不安装、不发布 release。

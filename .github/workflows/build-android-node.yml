@@ -8,10 +8,18 @@ on:
         required: false
         default: can1357/oh-my-pi
         type: string
+      patch_version:
+        description: Android patch version to apply
+        required: true
+        default: "19.3.0"
+        type: choice
+        options:
+          - "19.3.0"
+          - "19.2.1"
       upstream_ref:
-        description: Upstream oh-my-pi ref to build
+        description: Upstream oh-my-pi ref (empty uses v<patch_version>)
         required: false
-        default: v19.2.1
+        default: ""
         type: string
       android_platform:
         description: Android platform (e.g. android-24)
@@ -36,7 +44,6 @@ env:
   # NDK r30 LTS is pinned for reproducible cross builds.
   ANDROID_NDK_VERSION: 30.0.16248370
   TARGET_TRIPLE: aarch64-linux-android
-  PATCH_FILE: patches/android-bionic-build-v19.2.1.patch
   RUSTUP_TOOLCHAIN: 1.100.0
   ANDROID_STL: c++_static
   CMAKE_POLICY_VERSION_MINIMUM: "3.5"
@@ -54,22 +61,39 @@ jobs:
         env:
           UPSTREAM_REPO: ${{ inputs.upstream_repo }}
           UPSTREAM_REF: ${{ inputs.upstream_ref }}
+          PATCH_VERSION: ${{ inputs.patch_version }}
           ANDROID_PLATFORM: ${{ inputs.android_platform }}
           SRC_DIR: ${{ inputs.src_dir }}
           OUT_DIR: ${{ inputs.out_dir }}
         run: |
           set -euo pipefail
-          for name in UPSTREAM_REPO UPSTREAM_REF PATCH_FILE TARGET_TRIPLE ANDROID_PLATFORM SRC_DIR OUT_DIR; do
+          for name in UPSTREAM_REPO PATCH_VERSION TARGET_TRIPLE ANDROID_PLATFORM SRC_DIR OUT_DIR; do
             if [[ -z "${!name:-}" ]]; then
               echo "::error::$name is required"
               exit 1
             fi
           done
+          if [[ ! "$PATCH_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::patch_version must be major.minor.patch"
+            exit 1
+          fi
+          UPSTREAM_REF="${UPSTREAM_REF:-v$PATCH_VERSION}"
+          if [[ "$UPSTREAM_REF" != "v$PATCH_VERSION" ]]; then
+            echo "::error::upstream_ref must match patch_version v$PATCH_VERSION (got $UPSTREAM_REF)"
+            exit 1
+          fi
+          PATCH_FILE="patches/android-bionic-build-v${PATCH_VERSION}.patch"
           case "$PATCH_FILE" in
             /*) patch="$PATCH_FILE" ;;
             *) patch="$GITHUB_WORKSPACE/$PATCH_FILE" ;;
           esac
+          if [[ ! -f "$patch" ]]; then
+            echo "::error::patch not found: $patch"
+            exit 1
+          fi
           echo "PATCH_FILE_ABS=$patch" >> "$GITHUB_ENV"
+          echo "UPSTREAM_REF=$UPSTREAM_REF" >> "$GITHUB_ENV"
+          echo "PATCH_VERSION=$PATCH_VERSION" >> "$GITHUB_ENV"
           case "$SRC_DIR" in
             /*) ;;
             *) SRC_DIR="$GITHUB_WORKSPACE/$SRC_DIR" ;;
@@ -106,7 +130,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ${{ env.UPSTREAM_REPO_SLUG }}
-          ref: ${{ inputs.upstream_ref }}
+          ref: ${{ inputs.upstream_ref || format('v{0}', inputs.patch_version) }}
           path: ${{ inputs.src_dir }}
 
       - name: Apply Android patch
@@ -240,6 +264,8 @@ jobs:
       - name: Build provenance
         env:
           ANDROID_PLATFORM: ${{ inputs.android_platform }}
+          PATCH_VERSION: ${{ inputs.patch_version }}
+          UPSTREAM_REF: ${{ inputs.upstream_ref || format('v{0}', inputs.patch_version) }}
         run: |
           set -euo pipefail
           ADDON_SHA256=$(sha256sum "$ADDON" | awk '{print $1}')
@@ -251,6 +277,8 @@ jobs:
           {
             echo "addon_sha256=$ADDON_SHA256"
             echo "upstream_commit=$UPSTREAM_COMMIT"
+            echo "patch_version=$PATCH_VERSION"
+            echo "upstream_ref=$UPSTREAM_REF"
             echo "patch_blob_sha=$PATCH_BLOB_SHA"
             echo "effective_version=$EFFECTIVE_VERSION"
             echo "rustc=$RUSTC_VERSION"
