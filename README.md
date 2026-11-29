@@ -11,7 +11,7 @@ This repo only provides the Termux patch and build/install scripts; it does not 
   <a href="https://github.com/Xieansecn/oh-my-pi-termux/actions/workflows/build-android-node.yml"><img src="https://img.shields.io/github/actions/workflow/status/Xieansecn/oh-my-pi-termux/build-android-node.yml?style=flat&colorA=222222&colorB=3FB950" alt="build status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Xieansecn/oh-my-pi-termux?style=flat&colorA=222222&colorB=58A6FF" alt="license"></a>
   <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat&colorA=222222&logo=typescript&logoColor=white" alt="TypeScript"></a>
-  <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/Rust-DEA584?style=flat&colorA=222222&logo=rust&logoColor=white" alt="Rust"></a>
+  <a href="https://www.gnu.org/software/bash/"><img src="https://img.shields.io/badge/Shell-4EAA25?style=flat&colorA=222222&logo=gnu-bash&logoColor=white" alt="Shell"></a>
   <a href="https://bun.sh"><img src="https://img.shields.io/badge/runtime-Bun-f472b6?style=flat&colorA=222222" alt="Bun"></a>
 </p>
 
