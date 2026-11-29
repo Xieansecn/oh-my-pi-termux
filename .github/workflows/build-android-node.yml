@@ -87,10 +87,6 @@ jobs:
             /*) patch="$PATCH_FILE" ;;
             *) patch="$GITHUB_WORKSPACE/$PATCH_FILE" ;;
           esac
-          if [[ ! -f "$patch" ]]; then
-            echo "::error::patch not found: $patch"
-            exit 1
-          fi
           echo "PATCH_FILE_ABS=$patch" >> "$GITHUB_ENV"
           echo "UPSTREAM_REF=$UPSTREAM_REF" >> "$GITHUB_ENV"
           echo "PATCH_VERSION=$PATCH_VERSION" >> "$GITHUB_ENV"
@@ -136,7 +132,10 @@ jobs:
       - name: Apply Android patch
         run: |
           set -euo pipefail
-          test -f "$PATCH_FILE_ABS"
+          if [[ ! -f "$PATCH_FILE_ABS" ]]; then
+            echo "::error::patch not found: $PATCH_FILE_ABS"
+            exit 1
+          fi
           git -C "$SRC_DIR" apply "$PATCH_FILE_ABS"
 
       - name: Verify patch
