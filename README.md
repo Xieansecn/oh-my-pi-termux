@@ -55,10 +55,20 @@ This repo only provides the Termux patch and build/install scripts; it does not 
 
 ### 安装
 
+1. 安装 bun 和 omp
 ```bash
+pkg install bun
 bun add -g @oh-my-pi/pi-coding-agent@19.3.0
-# 下载 pi_natives.android-arm64.node 后：
-./patch.sh /path/to/pi_natives.android-arm64.node
+```
+
+2. 下载本仓库 Actions 构建的`pi_natives.android-arm64.node`解压到`$HOME`。
+
+3. 克隆本仓库并 Patch
+```bash
+cd ~
+git clone https://github.com/Xieansecn/oh-my-pi-termux.git
+cd oh-my-pi-termux
+./patch.sh "$HOME/pi_natives.android-arm64.node"
 ```
 
 CLI、natives 包与 addon 的版本戳必须一致。`patch.sh` 是仓库根目录脚本，只安装，不构建。查看用法：`./patch.sh --help`。
@@ -127,10 +137,22 @@ The default is `patches/android-bionic-build-v19.3.0.patch`; the older `patches/
 
 ### Install
 
+1. Install bun and omp
+
 ```bash
+pkg install bun
 bun add -g @oh-my-pi/pi-coding-agent@19.3.0
-# after downloading pi_natives.android-arm64.node:
-./patch.sh /path/to/pi_natives.android-arm64.node
+```
+
+2. Download `pi_natives.android-arm64.node` built by this repo's Actions and extract it to `$HOME`.
+
+3. Clone this repo and Patch
+
+```bash
+cd ~
+git clone https://github.com/Xieansecn/oh-my-pi-termux.git
+cd oh-my-pi-termux
+./patch.sh "$HOME/pi_natives.android-arm64.node"
 ```
 
 The version stamps of the CLI, natives package, and addon must match. `patch.sh` is a repo-root script that installs only; it does not build. For usage, run `./patch.sh --help`.
