@@ -354,6 +354,111 @@ index fa81cde7..bb33c018 100644
  pub mod desktop;
  pub mod devicecheck;
  pub mod diff;
+diff --git a/crates/natives/src/pty/unix.rs b/crates/natives/src/pty/unix.rs
+index 3b1100d5..c82dbeea 100644
+--- a/crates/natives/src/pty/unix.rs
++++ b/crates/natives/src/pty/unix.rs
+@@ -51,9 +51,9 @@ pub(super) fn spawn(slave: OwnedFd, spawn: &Spawn<'_>) -> io::Result<Child> {
+ 			if libc::setsid() == -1 {
+ 				return Err(io::Error::last_os_error());
+ 			}
+-			#[cfg(target_os = "linux")]
++			#[cfg(any(target_os = "android", target_os = "linux"))]
+ 			let controlling = libc::ioctl(0, libc::TIOCSCTTY, 0);
+-			#[cfg(not(target_os = "linux"))]
++			#[cfg(not(any(target_os = "android", target_os = "linux")))]
+ 			let controlling = libc::ioctl(0, libc::c_ulong::from(libc::TIOCSCTTY), 0);
+ 			if controlling == -1 {
+ 				return Err(io::Error::last_os_error());
+@@ -74,10 +74,10 @@ fn directory<'a>(cwd: Option<&'a Path>, env: &'a Env) -> Option<&'a Path> {
+ }
+ 
+ /// Signals there are (numbered from 1).
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "android", target_os = "linux"))]
+ const SIGNALS: libc::c_int = 65;
+ /// Signals there are (numbered from 1).
+-#[cfg(not(target_os = "linux"))]
++#[cfg(not(any(target_os = "android", target_os = "linux")))]
+ const SIGNALS: libc::c_int = 32;
+ 
+ /// Marks every descriptor above the standard three close-on-exec in the
+@@ -90,13 +90,13 @@ struct Seal {
+ 	listed:  Vec<libc::proc_fdinfo>,
+ 	/// Past the highest descriptor the child may hold, for marking them one
+ 	/// by one when it cannot list them.
+-	#[cfg(not(target_os = "linux"))]
++	#[cfg(not(any(target_os = "android", target_os = "linux")))]
+ 	ceiling: libc::c_int,
+ }
+ 
+ impl Seal {
+ 	#[cfg_attr(
+-		target_os = "linux",
++		any(target_os = "android", target_os = "linux"),
+ 		allow(clippy::missing_const_for_fn, reason = "Linux reserves nothing")
+ 	)]
+ 	fn new() -> Self {
+@@ -111,7 +111,7 @@ impl Seal {
+ 			// Room for twice as many as are open now.
+ 			Vec::with_capacity(entries * 2 + 64)
+ 		};
+-		#[cfg(not(target_os = "linux"))]
++		#[cfg(not(any(target_os = "android", target_os = "linux")))]
+ 		let ceiling = {
+ 			let mut current = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
+ 			// SAFETY: getrlimit fills the struct the pointer names.
+@@ -124,7 +124,7 @@ impl Seal {
+ 		Self {
+ 			#[cfg(target_os = "macos")]
+ 			listed,
+-			#[cfg(not(target_os = "linux"))]
++			#[cfg(not(any(target_os = "android", target_os = "linux")))]
+ 			ceiling,
+ 		}
+ 	}
+@@ -133,9 +133,13 @@ impl Seal {
+ 	///
+ 	/// # Safety
+ 	/// Only in the forked child before `exec`.
+-	#[cfg(target_os = "linux")]
++	#[cfg(any(target_os = "android", target_os = "linux"))]
+ 	#[allow(clippy::unused_self, reason = "Linux lists the descriptors itself; nothing is reserved")]
+ 	unsafe fn apply(&mut self) {
++		#[cfg(target_os = "android")]
++		const CLOSE_RANGE_CLOEXEC_FLAG: libc::c_uint = 1 << 2;
++		#[cfg(target_os = "linux")]
++		const CLOSE_RANGE_CLOEXEC_FLAG: libc::c_uint = libc::CLOSE_RANGE_CLOEXEC;
+ 		let first: libc::c_uint = 3;
+ 		// SAFETY: system calls on the child's own descriptors.
+ 		unsafe {
+@@ -144,7 +148,7 @@ impl Seal {
+ 				libc::SYS_close_range,
+ 				first,
+ 				libc::c_uint::MAX,
+-				libc::CLOSE_RANGE_CLOEXEC,
++				CLOSE_RANGE_CLOEXEC_FLAG,
+ 			) == 0
+ 			{
+ 				return;
+@@ -157,7 +161,7 @@ impl Seal {
+ 	///
+ 	/// # Safety
+ 	/// Only in the forked child before `exec`.
+-	#[cfg(not(target_os = "linux"))]
++	#[cfg(not(any(target_os = "android", target_os = "linux")))]
+ 	unsafe fn apply(&mut self) {
+ 		// SAFETY: `proc_pidinfo` fills the room `new` reserved at most to its
+ 		// size; `fcntl` on descriptor numbers (a closed one fails harmlessly).
+@@ -201,7 +205,7 @@ impl Seal {
+ ///
+ /// # Safety
+ /// Only in the forked child before `exec`.
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "android", target_os = "linux"))]
+ unsafe fn mark_listed() {
+ 	// SAFETY: `open`, `getdents64` into a local buffer it fills at most to
+ 	// its length, `fcntl` and `close`.
 diff --git a/crates/shell/src/bash/vm/proc.rs b/crates/shell/src/bash/vm/proc.rs
 index 1bfcae77..9a313183 100644
 --- a/crates/shell/src/bash/vm/proc.rs
