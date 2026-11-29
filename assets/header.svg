@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 540" width="1500" height="540" role="img" aria-label="oh-my-pi Termux Patch">
-  <title>oh-my-pi Termux Patch</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 540" width="1500" height="540" role="img" aria-label="omp Termux Patch">
+  <title>omp Termux Patch</title>
   <desc>Native Android arm64 · Bionic libc · Bun. Termux only — not Linux, macOS, Windows or proot.</desc>
   <defs>
     <linearGradient id="mark" gradientUnits="userSpaceOnUse" x1="660" y1="110" x2="838" y2="280">
@@ -39,7 +39,7 @@
 
   <path fill="url(#mark)" d="M660 110H838V148H794V279H758V148H721V238H685V148H660Z"/>
 
-  <text x="750" y="380" text-anchor="middle" fill="#f7f5ef" font-family="Geist, Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="72" font-weight="700" letter-spacing="-2">oh-my-pi</text>
+  <text x="750" y="392" text-anchor="middle" fill="#f7f5ef" font-family="Geist, Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="112" font-weight="700" letter-spacing="-4">omp</text>
   <text x="750" y="446" text-anchor="middle" fill="#63616f" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="500" letter-spacing="4.6">[ TERMUX PATCH ]</text>
   <text x="759" y="480" text-anchor="middle" fill="#63616f" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="500" letter-spacing="1.6">NATIVE ANDROID ARM64 · BIONIC LIBC · BUN</text>
   <circle cx="533" cy="475" r="3.4" fill="#f84fcc"/>

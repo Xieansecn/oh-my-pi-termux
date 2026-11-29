@@ -1,21 +1,35 @@
-# oh-my-pi Termux Patch
+<p align="center"><img src="assets/header.svg" alt="omp Termux Patch"></p>
 
-![oh-my-pi Termux 补丁：仅用于 Termux/Android arm64](assets/header.svg)
+<p align="center"><b>Termux patch for <a href="https://github.com/can1357/oh-my-pi">oh-my-pi</a></b><br>
+本仓库只提供 Termux 补丁与构建/安装脚本，不维护 oh-my-pi 本身。<br>
+This repo only provides the Termux patch and build/install scripts; it does not maintain oh-my-pi itself.</p>
+
+<p align="center">Language: <a href="#zh">中文</a> | <a href="#en">English</a></p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@oh-my-pi/pi-coding-agent"><img src="https://img.shields.io/npm/v/@oh-my-pi/pi-coding-agent?style=flat&colorA=222222&colorB=CB3837" alt="npm version"></a>
+  <a href="https://github.com/Xieansecn/oh-my-pi-termux/actions/workflows/build-android-node.yml"><img src="https://img.shields.io/github/actions/workflow/status/Xieansecn/oh-my-pi-termux/build-android-node.yml?style=flat&colorA=222222&colorB=3FB950" alt="build status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Xieansecn/oh-my-pi-termux?style=flat&colorA=222222&colorB=58A6FF" alt="license"></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat&colorA=222222&logo=typescript&logoColor=white" alt="TypeScript"></a>
+  <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/Rust-DEA584?style=flat&colorA=222222&logo=rust&logoColor=white" alt="Rust"></a>
+  <a href="https://bun.sh"><img src="https://img.shields.io/badge/runtime-Bun-f472b6?style=flat&colorA=222222" alt="Bun"></a>
+</p>
+
+> [!NOTE]
+> **适用范围 / Scope**
+>
+> 仅限原生 Termux / Android arm64 / Bionic libc；不适用于 Linux glibc、macOS、Windows、proot，也不支持跨 ABI 复用。
+>
+> Native Termux / Android arm64 / Bionic libc only. Not for Linux glibc, macOS, Windows, proot, or cross-ABI reuse.
 
 **快速跳转 / Quick jump**
 
-- 中文：[适用范围](#zh-scope) · [环境要求](#zh-requirements) · [产物](#zh-artifact) · [补丁版本](#zh-patches) · [安装](#zh-install) · [本地构建](#zh-build) · [GitHub Actions](#zh-actions) · [License](#zh-license)
-- English: [Scope](#en-scope) · [Requirements](#en-requirements) · [Artifact](#en-artifact) · [Patch versions](#en-patches) · [Install](#en-install) · [Build](#en-build) · [GitHub Actions](#en-actions) · [License](#en-license)
+- 中文：[环境要求](#zh-requirements) · [产物](#zh-artifact) · [补丁版本](#zh-patches) · [安装](#zh-install) · [本地构建](#zh-build) · [GitHub Actions](#zh-actions) · [License](#zh-license)
+- English: [Requirements](#en-requirements) · [Artifact](#en-artifact) · [Patch versions](#en-patches) · [Install](#en-install) · [Build](#en-build) · [GitHub Actions](#en-actions) · [License](#en-license)
 
 <a id="zh"></a>
 
 ## 中文
-
-<a id="zh-scope"></a>
-
-### 适用范围
-
-仅限原生 Termux / Android arm64 / Bionic libc。不适用于 Linux glibc、macOS、Windows、proot，也不支持跨 ABI 复用。
 
 <a id="zh-requirements"></a>
 
@@ -89,12 +103,6 @@ MIT，见 [LICENSE](LICENSE)。
 
 ## English
 
-<a id="en-scope"></a>
-
-### Scope
-
-Native Termux / Android arm64 / Bionic libc only. Not for Linux glibc, macOS, Windows, proot, or cross-ABI reuse.
-
 <a id="en-requirements"></a>
 
 ### Requirements
@@ -160,3 +168,15 @@ The workflow pins Android NDK r30, API 24, and 16 KiB alignment, and uploads onl
 ### License
 
 MIT, see [LICENSE](LICENSE).
+
+---
+
+_made for Termux on Android_
+
+- [oh-my-pi](https://github.com/can1357/oh-my-pi)
+- [omp.sh](https://omp.sh)
+- [npm package](https://www.npmjs.com/package/@oh-my-pi/pi-coding-agent)
+- [Upstream changelog](https://github.com/can1357/oh-my-pi/blob/main/packages/coding-agent/CHANGELOG.md)
+- [Termux repo](https://github.com/Xieansecn/oh-my-pi-termux)
+- [Workflow](https://github.com/Xieansecn/oh-my-pi-termux/actions/workflows/build-android-node.yml)
+- [MIT LICENSE](LICENSE)
