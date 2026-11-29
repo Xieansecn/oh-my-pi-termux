@@ -61,7 +61,7 @@ bun add -g @oh-my-pi/pi-coding-agent@19.3.0
 ./patch.sh /path/to/pi_natives.android-arm64.node
 ```
 
-CLI、natives 包与 addon 的版本戳必须一致。`patch.sh` 是仓库根目录脚本，只安装，不构建。
+CLI、natives 包与 addon 的版本戳必须一致。`patch.sh` 是仓库根目录脚本，只安装，不构建。查看用法：`./patch.sh --help`。
 
 <a id="zh-build"></a>
 
@@ -71,7 +71,7 @@ CLI、natives 包与 addon 的版本戳必须一致。`patch.sh` 是仓库根目
 ./build.sh
 ```
 
-可用环境变量覆盖：`UPSTREAM_REPO`、`UPSTREAM_REF`、`PATCH_VERSION`、`SRC`、`NAPI`、`OUT`。`PATCH_VERSION` 默认取 `UPSTREAM_REF` 去掉前缀 `v`。例如 `UPSTREAM_REF=v19.2.1 ./build.sh` 会使用保留的旧补丁。脚本结束会打印产物的绝对路径。
+可用环境变量覆盖：`UPSTREAM_REPO`、`UPSTREAM_REF`、`PATCH_VERSION`、`SRC`、`NAPI`、`OUT`。`PATCH_VERSION` 默认取 `UPSTREAM_REF` 去掉前缀 `v`。例如 `UPSTREAM_REF=v19.2.1 ./build.sh` 会使用保留的旧补丁。脚本结束会打印产物的绝对路径。查看用法与环境变量默认值：`./build.sh --help`。无参数执行会先确认是否构建（默认 N）；非交互环境需加 `--yes`，例如 `./build.sh --yes`。
 
 <a id="zh-actions"></a>
 
@@ -133,7 +133,7 @@ bun add -g @oh-my-pi/pi-coding-agent@19.3.0
 ./patch.sh /path/to/pi_natives.android-arm64.node
 ```
 
-The version stamps of the CLI, natives package, and addon must match. `patch.sh` is a repo-root script that installs only; it does not build.
+The version stamps of the CLI, natives package, and addon must match. `patch.sh` is a repo-root script that installs only; it does not build. For usage, run `./patch.sh --help`.
 
 <a id="en-build"></a>
 
@@ -143,7 +143,7 @@ The version stamps of the CLI, natives package, and addon must match. `patch.sh`
 ./build.sh
 ```
 
-Optional environment overrides: `UPSTREAM_REPO`, `UPSTREAM_REF`, `PATCH_VERSION`, `SRC`, `NAPI`, `OUT`. `PATCH_VERSION` defaults to `UPSTREAM_REF` without the leading `v`. For example, `UPSTREAM_REF=v19.2.1 ./build.sh` uses the retained old patch. The script prints the absolute artifact path when done.
+Optional environment overrides: `UPSTREAM_REPO`, `UPSTREAM_REF`, `PATCH_VERSION`, `SRC`, `NAPI`, `OUT`. `PATCH_VERSION` defaults to `UPSTREAM_REF` without the leading `v`. For example, `UPSTREAM_REF=v19.2.1 ./build.sh` uses the retained old patch. The script prints the absolute artifact path when done. For usage and environment defaults, run `./build.sh --help`. Without `--yes`, it asks for confirmation before cloning or building (default No); non-interactive runs must pass `--yes`, e.g. `./build.sh --yes`.
 
 <a id="en-actions"></a>
 

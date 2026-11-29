@@ -20,26 +20,36 @@
 ## 根目录脚本
 
 - 根目录只保留 `build.sh` 和 `patch.sh`；不新增第二个安装或构建脚本。
+- 两个脚本都支持 `-h/--help`，拒绝未知选项与多余位置参数，所有用户可见输出为英文。
 - 流程用函数式小函数加 `main` 组织；除顶部常量外不使用可变全局状态。
-- 失败统一用一行 `die` 报错并非零退出。
+- 失败统一用一行 `die` 报错并非零退出；安装失败条目先行尾标 `failed`，随后 `die`。
 - `build.sh` 只产出 `.node`，不安装；`patch.sh` 只安装，不构建。
 - 两个脚本都执行 Bionic 守卫：原生 Termux/Android arm64、`PREFIX`、`uname`、`getprop` ABI、`/system/bin/linker64`、Bun ELF interpreter；不满足时只输出一行错误退出。
+- 两个脚本的包解析/版本读取 bun 调用（`resolve_dirs`、`check_versions`、`verify`）不得重定向 stderr，保留原始错误便于排查；Bionic 守卫内的重定向有意保留，以保证守卫失败只输出一行错误。
 
 ## build.sh
 
 - 默认构建 `v19.3.0`；补丁版本由 `UPSTREAM_REF` 去掉前缀 `v` 推导，可用 `PATCH_VERSION` 显式覆盖。
 - 产品默认值（upstream repo/ref、仓库本地缓存与源码目录、NAPI 解析、输出目录）可用显式环境变量覆盖；addon 文件名是产品常量。
+- 支持 `-h/--help`，用法列出全部环境变量覆盖项及默认值；启动时打印多行配置摘要（`repo`/`ref`/`patch`/`src`/`out`），逐行对齐；复用已有 checkout 时打印实际 HEAD/ref，补丁已应用时打印提示。
+- 无 `--yes` 时先交互确认（默认 N）；stdin 非终端必须显式传 `--yes`；确认前不得有克隆或构建副作用。
 - `omp` 19.3.0 要求 Bun >= 1.4.4，当前本机已验证 Bun 1.4.5。
 - 校验产物为 ARM aarch64、Bionic `libc.so`（不得含 `libc.so.6`）、版本戳匹配源码、可被 Bun 加载；最后打印产物绝对路径。
 - 构建只生成 `.node`。
 
 ## patch.sh
 
-- `ADDON` 是唯一必填输入，来自 `ADDON` 或第一个参数；在 `cd` 前解析为绝对路径。
+- `ADDON` 是唯一必填输入，来自 `ADDON` 或位置参数；两者同时给出且值不同则报错；在 `cd` 前解析为绝对路径。
+- 参数解析先于 Bionic 守卫；支持 `-h/--help`，未知选项与多余位置参数均报错退出；未提供 addon 时一行提示 addon 必填并指向 `--help`。
+- 参数解析后、Bionic 守卫前预检 `bun` 与 `file`；缺失时一行报错并给安装提示。
+- addon 不存在、为目录、为空、无法加载或缺少 `__piNativesBuildVersion()` 时分别报错；加载失败提示 wrong file or wrong ABI 并保留 bun 原始 stderr。
 - `OMP_BIN` 从 `PATH` 派生；CLI 与 natives 包按能力解析，不按路径子串判断。
 - JS 补丁随仓库放在 `native/`；安装目标是解析出的 natives 包内的 `native/`。
-- 版本校验要求 CLI == natives == addon 的 `__piNativesBuildVersion()`。
-- 安装保持最小化：不备份、不回滚、不做 smoke 测试、不输出过程信息；成功静默。
+- 版本校验要求 CLI == natives == addon 的 `__piNativesBuildVersion()`；不一致时打印三个版本并提示重装或更换 addon。
+- 安装仍不备份、不回滚、不做 smoke 测试。
+- 解析安装目录后逐行输出安装上下文，一行一项，固定格式：`patch.sh: addon <绝对路径>`、`patch.sh: source dir <NATIVE_DIR>`、`patch.sh: cli root <CLI_ROOT>`、`patch.sh: natives root <PKG_ROOT>`、`patch.sh: install dir <INSTALL_DIR>`。
+- 每个安装条目输出一行 `patch.sh: <源> -> <目标绝对路径>: Success`；全部安装成功后最后单独输出一行 `Success`。
+- 失败条目先输出 `patch.sh: <源> -> <目标绝对路径>: failed`，随后一行 `die` 报错并非零退出。
 
 ## Tag 与发布
 
