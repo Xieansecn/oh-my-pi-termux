@@ -15,12 +15,10 @@ usage() {
 	cat <<'EOF'
 Usage: patch.sh [--help] [ADDON]
 
-Install the Termux Android arm64 addon (pi_natives.android-arm64.node) and the
-JS adapters from native/ into the installed @oh-my-pi/pi-natives package.
+Install the Termux Android arm64 addon (pi_natives.android-arm64.node) and the JS adapters from native/ into the installed @oh-my-pi/pi-natives package.
 
 Arguments:
-  ADDON               Path to the downloaded pi_natives.android-arm64.node
-                      (same as the ADDON environment variable)
+  ADDON               Path to the downloaded pi_natives.android-arm64.node (same as the ADDON environment variable)
 
 Options:
   -h, --help          Show this help and exit
@@ -29,8 +27,7 @@ Examples:
   ./patch.sh ~/Download/pi_natives.android-arm64.node
   ADDON=~/Download/pi_natives.android-arm64.node ./patch.sh
 
-Requires native Termux on Android arm64 with Bionic libc. The addon must match
-the installed CLI and natives versions.
+Requires native Termux on Android arm64 with Bionic libc. The addon must match the installed CLI and natives versions.
 EOF
 }
 

@@ -48,8 +48,8 @@ usage() {
 	cat <<EOF
 Usage: build.sh [--yes] [--help]
 
-Build the Termux Android arm64 addon (pi_natives.android-arm64.node) from
-oh-my-pi. This script only builds; it does not install.
+Build the Termux Android arm64 addon (pi_natives.android-arm64.node) from oh-my-pi.
+This script only builds; it does not install.
 Without --yes, the script asks for confirmation before cloning or building (default: No).
 Non-interactive runs must pass --yes.
 
@@ -58,18 +58,12 @@ Options:
   -y, --yes           Skip the interactive confirmation
 
 Environment overrides:
-  UPSTREAM_REPO       Git repository to clone
-                      (default: $UPSTREAM_REPO)
-  UPSTREAM_REF        Branch or tag to build
-                      (default: $UPSTREAM_REF)
-  PATCH_VERSION       Patch version selected from patches/
-                      (default: $PATCH_VERSION, from UPSTREAM_REF without a leading v)
-  SRC                 Source checkout directory
-                      (default: $SRC)
-  NAPI                napi CLI executable
-                      (default: $NAPI)
-  OUT                 Output directory
-                      (default: $OUT)
+  UPSTREAM_REPO       Git repository to clone (default: $UPSTREAM_REPO)
+  UPSTREAM_REF        Branch or tag to build (default: $UPSTREAM_REF)
+  PATCH_VERSION       Patch version selected from patches/ (default: $PATCH_VERSION, from UPSTREAM_REF without a leading v)
+  SRC                 Source checkout directory (default: $SRC)
+  NAPI                napi CLI executable (default: $NAPI)
+  OUT                 Output directory (default: $OUT)
 
 Examples:
   ./build.sh
