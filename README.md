@@ -2,20 +2,44 @@
 
 ![oh-my-pi Termux 补丁：仅用于 Termux/Android arm64](assets/header.svg)
 
-本仓库提供在原生 Termux / Android arm64 / Bionic libc 上安装 `@oh-my-pi/pi-coding-agent`（omp）的补丁和脚本。
+**快速跳转 / Quick jump**
 
-仅限原生 Termux / Android arm64 / Bionic libc；不用于 Linux glibc、macOS、Windows、proot 或跨 ABI 复用。
+- 中文：[适用范围](#zh-scope) · [环境要求](#zh-requirements) · [产物](#zh-artifact) · [补丁版本](#zh-patches) · [安装](#zh-install) · [本地构建](#zh-build) · [GitHub Actions](#zh-actions) · [License](#zh-license)
+- English: [Scope](#en-scope) · [Requirements](#en-requirements) · [Artifact](#en-artifact) · [Patch versions](#en-patches) · [Install](#en-install) · [Build](#en-build) · [GitHub Actions](#en-actions) · [License](#en-license)
 
-## 产物
+<a id="zh"></a>
 
-本仓库不提交二进制；从 GitHub Actions artifact 下载 `pi_natives.android-arm64.node`，或本地构建。
-`native/` 中的 JS 适配层随仓库提供，由 `patch.sh` 安装。
+## 中文
 
-补丁按版本保留：默认 `patches/android-bionic-build-v19.3.0.patch`，旧版 `patches/android-bionic-build-v19.2.1.patch` 仍可用于复现构建。
+<a id="zh-scope"></a>
 
-## 安装
+### 适用范围
 
-用 Bun 安装与 addon 匹配的 CLI，下载 Actions 产物后执行：
+仅限原生 Termux / Android arm64 / Bionic libc。不适用于 Linux glibc、macOS、Windows、proot，也不支持跨 ABI 复用。
+
+<a id="zh-requirements"></a>
+
+### 环境要求
+
+- 原生 Termux，Android arm64。
+- omp CLI、natives 包与 addon 三者版本一致。
+- Bun >= 1.4.4（已在 1.4.5 验证）。
+
+<a id="zh-artifact"></a>
+
+### 产物
+
+本仓库不提交二进制。请从 GitHub Actions 下载 `pi_natives.android-arm64.node`，或在本地构建。`native/` 下的 JS 适配层随仓库提供，由 `patch.sh` 安装。
+
+<a id="zh-patches"></a>
+
+### 补丁版本
+
+默认使用 `patches/android-bionic-build-v19.3.0.patch`；旧版 `patches/android-bionic-build-v19.2.1.patch` 仍保留。
+
+<a id="zh-install"></a>
+
+### 安装
 
 ```bash
 bun add -g @oh-my-pi/pi-coding-agent@19.3.0
@@ -23,31 +47,116 @@ bun add -g @oh-my-pi/pi-coding-agent@19.3.0
 ./patch.sh /path/to/pi_natives.android-arm64.node
 ```
 
-CLI、natives 包与 addon 版本戳必须一致。`patch.sh` 是仓库根目录脚本，只安装，不构建。
+CLI、natives 包与 addon 的版本戳必须一致。`patch.sh` 是仓库根目录脚本，只安装，不构建。
 
-## 本地构建
+<a id="zh-build"></a>
+
+### 本地构建
 
 ```bash
 ./build.sh
 ```
 
-可选环境变量覆盖：`UPSTREAM_REPO`、`UPSTREAM_REF`、`PATCH_VERSION`、`SRC`、`NAPI`、`OUT`。`PATCH_VERSION` 默认取 `UPSTREAM_REF` 去掉前缀 `v`；例如 `UPSTREAM_REF=v19.2.1 ./build.sh` 会使用保留的旧补丁。脚本结束会打印产物绝对路径。
+可用环境变量覆盖：`UPSTREAM_REPO`、`UPSTREAM_REF`、`PATCH_VERSION`、`SRC`、`NAPI`、`OUT`。`PATCH_VERSION` 默认取 `UPSTREAM_REF` 去掉前缀 `v`。例如 `UPSTREAM_REF=v19.2.1 ./build.sh` 会使用保留的旧补丁。脚本结束会打印产物的绝对路径。
 
-## GitHub Actions
+<a id="zh-actions"></a>
 
-手动触发 `workflow_dispatch`。可选输入：
+### GitHub Actions 工作流
+
+手动触发 `workflow_dispatch`。
+
+- `patch_version`：必选，`19.3.0`（默认）或 `19.2.1`。
+- `upstream_ref`：留空时按 `v<patch_version>` 推导；非空时必须与之一致。
 
 | 输入 | 默认值 |
 | --- | --- |
 | `upstream_repo` | `can1357/oh-my-pi` |
-| `patch_version` | `19.3.0`（可选 `19.3.0`、`19.2.1`） |
-| `upstream_ref` | 空，按 `v<patch_version>` 推导；非空时必须一致 |
 | `android_platform` | `android-24` |
 | `src_dir` | `src` |
 | `out_dir` | `src/packages/natives/native/android-build` |
 
-`patch_version` 决定使用的补丁文件，每次触发必须选择。目标 triple 是常量，不可覆盖。工作流固定 Android NDK r30、API 24、16 KiB 对齐；仅上传 `.node` 产物 `pi_natives.android-arm64.node`。
+工作流固定 Android NDK r30、API 24 与 16 KiB 对齐，仅上传 `pi_natives.android-arm64.node`。
 
-## License
+<a id="zh-license"></a>
+
+### 许可证（License）
 
 MIT，见 [LICENSE](LICENSE)。
+
+---
+
+<a id="en"></a>
+
+## English
+
+<a id="en-scope"></a>
+
+### Scope
+
+Native Termux / Android arm64 / Bionic libc only. Not for Linux glibc, macOS, Windows, proot, or cross-ABI reuse.
+
+<a id="en-requirements"></a>
+
+### Requirements
+
+- Native Termux on Android arm64.
+- Matching omp CLI, natives package, and addon versions.
+- Bun >= 1.4.4 (verified on 1.4.5).
+
+<a id="en-artifact"></a>
+
+### Artifact
+
+Binaries are not committed. Download `pi_natives.android-arm64.node` from GitHub Actions, or build it locally. The `native/` JS adapter ships with the repo and is installed by `patch.sh`.
+
+<a id="en-patches"></a>
+
+### Patch versions
+
+The default is `patches/android-bionic-build-v19.3.0.patch`; the older `patches/android-bionic-build-v19.2.1.patch` is retained.
+
+<a id="en-install"></a>
+
+### Install
+
+```bash
+bun add -g @oh-my-pi/pi-coding-agent@19.3.0
+# after downloading pi_natives.android-arm64.node:
+./patch.sh /path/to/pi_natives.android-arm64.node
+```
+
+The version stamps of the CLI, natives package, and addon must match. `patch.sh` is a repo-root script that installs only; it does not build.
+
+<a id="en-build"></a>
+
+### Build
+
+```bash
+./build.sh
+```
+
+Optional environment overrides: `UPSTREAM_REPO`, `UPSTREAM_REF`, `PATCH_VERSION`, `SRC`, `NAPI`, `OUT`. `PATCH_VERSION` defaults to `UPSTREAM_REF` without the leading `v`. For example, `UPSTREAM_REF=v19.2.1 ./build.sh` uses the retained old patch. The script prints the absolute artifact path when done.
+
+<a id="en-actions"></a>
+
+### GitHub Actions
+
+Trigger manually with `workflow_dispatch`.
+
+- `patch_version`: required, `19.3.0` (default) or `19.2.1`.
+- `upstream_ref`: when empty, derived as `v<patch_version>`; when set, it must match.
+
+| Input | Default |
+| --- | --- |
+| `upstream_repo` | `can1357/oh-my-pi` |
+| `android_platform` | `android-24` |
+| `src_dir` | `src` |
+| `out_dir` | `src/packages/natives/native/android-build` |
+
+The workflow pins Android NDK r30, API 24, and 16 KiB alignment, and uploads only `pi_natives.android-arm64.node`.
+
+<a id="en-license"></a>
+
+### License
+
+MIT, see [LICENSE](LICENSE).
