@@ -11,9 +11,10 @@ on:
       patch_version:
         description: Android patch version to apply
         required: true
-        default: "19.3.0"
+        default: "19.4.0"
         type: choice
         options:
+          - "19.4.0"
           - "19.3.0"
           - "19.2.1"
       upstream_ref:
