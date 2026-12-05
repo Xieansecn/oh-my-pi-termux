@@ -49,7 +49,7 @@ This repo only provides the Termux patch and build/install scripts; it does not 
 
 ### 补丁版本
 
-默认使用 `patches/android-bionic-build-v19.4.0.patch`；旧版 `patches/android-bionic-build-v19.3.0.patch` 与 `patches/android-bionic-build-v19.2.1.patch` 仍保留。
+默认使用 `patches/android-bionic-build-v19.4.4.patch`；旧版 `patches/android-bionic-build-v19.4.0.patch`、`patches/android-bionic-build-v19.3.0.patch` 与 `patches/android-bionic-build-v19.2.1.patch` 仍保留。
 
 <a id="zh-install"></a>
 
@@ -58,7 +58,7 @@ This repo only provides the Termux patch and build/install scripts; it does not 
 1. 安装 bun 和 omp
 ```bash
 pkg install bun
-bun add -g @oh-my-pi/pi-coding-agent@19.4.0
+bun add -g @oh-my-pi/pi-coding-agent@19.4.4
 ```
 
 2. 下载本仓库 Actions 构建的`pi_natives.android-arm64.node`解压到`$HOME`。
@@ -89,7 +89,7 @@ CLI、natives 包与 addon 的版本戳必须一致。`patch.sh` 是仓库根目
 
 手动触发 `workflow_dispatch`。
 
-- `patch_version`：必选，`19.4.0`（默认）、`19.3.0` 或 `19.2.1`。
+- `patch_version`：必选，`19.4.4`（默认）、`19.4.0`、`19.3.0` 或 `19.2.1`。
 - `upstream_ref`：留空时按 `v<patch_version>` 推导；非空时必须与之一致。
 
 | 输入 | 默认值 |
@@ -131,7 +131,7 @@ Binaries are not committed. Download `pi_natives.android-arm64.node` from GitHub
 
 ### Patch versions
 
-The default is `patches/android-bionic-build-v19.4.0.patch`; the older `patches/android-bionic-build-v19.3.0.patch` and `patches/android-bionic-build-v19.2.1.patch` are retained.
+The default is `patches/android-bionic-build-v19.4.4.patch`; the older `patches/android-bionic-build-v19.4.0.patch`, `patches/android-bionic-build-v19.3.0.patch`, and `patches/android-bionic-build-v19.2.1.patch` are retained.
 
 <a id="en-install"></a>
 
@@ -141,7 +141,7 @@ The default is `patches/android-bionic-build-v19.4.0.patch`; the older `patches/
 
 ```bash
 pkg install bun
-bun add -g @oh-my-pi/pi-coding-agent@19.4.0
+bun add -g @oh-my-pi/pi-coding-agent@19.4.4
 ```
 
 2. Download `pi_natives.android-arm64.node` built by this repo's Actions and extract it to `$HOME`.
@@ -173,7 +173,7 @@ Optional environment overrides: `UPSTREAM_REPO`, `UPSTREAM_REF`, `PATCH_VERSION`
 
 Trigger manually with `workflow_dispatch`.
 
-- `patch_version`: required, `19.4.0` (default), `19.3.0`, or `19.2.1`.
+- `patch_version`: required, `19.4.4` (default), `19.4.0`, `19.3.0`, or `19.2.1`.
 - `upstream_ref`: when empty, derived as `v<patch_version>`; when set, it must match.
 
 | Input | Default |

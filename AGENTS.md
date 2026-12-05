@@ -10,8 +10,8 @@
 
 ## 默认值与版本
 
-- 默认 upstream ref 为 `v19.4.0`，默认补丁为 `patches/android-bionic-build-v19.4.0.patch`。
-- 补丁按版本保留；旧版本（`v19.3.0`、`v19.2.1`）仍在跟踪，新增版本时不得删除旧补丁。
+- 默认 upstream ref 为 `v19.4.4`，默认补丁为 `patches/android-bionic-build-v19.4.4.patch`。
+- 补丁按版本保留；旧版本（`v19.4.0`、`v19.3.0`、`v19.2.1`）仍在跟踪，新增版本时不得删除旧补丁。
 - 补丁命名恒为 `patches/android-bionic-build-v<version>.patch`；addon 文件名恒为产品常量 `pi_natives.android-arm64.node`。
 - 默认值只能来自已验证的 Termux 事实或产品常量；不要要求用户输入仓库/运行环境可判定的值。
 - 有意义的输入必须可显式覆盖；用环境变量覆盖，并在赋值处一行注释来源与覆盖方式。
@@ -29,7 +29,7 @@
 
 ## build.sh
 
-- 默认构建 `v19.4.0`；补丁版本由 `UPSTREAM_REF` 去掉前缀 `v` 推导，可用 `PATCH_VERSION` 显式覆盖。
+- 默认构建 `v19.4.4`；补丁版本由 `UPSTREAM_REF` 去掉前缀 `v` 推导，可用 `PATCH_VERSION` 显式覆盖。
 - 产品默认值（upstream repo/ref、仓库本地缓存与源码目录、NAPI 解析、输出目录）可用显式环境变量覆盖；addon 文件名是产品常量。
 - 支持 `-h/--help`，用法列出全部环境变量覆盖项及默认值；启动时打印多行配置摘要（`repo`/`ref`/`patch`/`src`/`out`），逐行对齐；复用已有 checkout 时打印实际 HEAD/ref，补丁已应用时打印提示。
 - 无 `--yes` 时先交互确认（默认 N）；stdin 非终端必须显式传 `--yes`；确认前不得有克隆或构建副作用。
@@ -69,7 +69,7 @@
 ## Android/Bionic 补丁维护
 
 - 新 upstream 版本必须基于目标 tag 重新 rebase 补丁，并在使用前通过 `git apply --check`。
-- `v19.4.0` 补丁基于 tag `v19.4.0` rebase，必须对其通过 `git apply --check`；核对点：保留 `rust-version` 1.100 降级与 `trim-paths` 移除，`dbus_rt` 仍仅 Linux 编译并把 `desktop`/`clipboard` 在 Android 关闭，`arboard` 仅作非 Android 依赖，Android 按 Linux 走 PTY 路径并使用本地 `CLOSE_RANGE_CLOEXEC` 常量。上游 19.4.0 新增的 workspace 依赖（`aho-corasick`、`prost`、`tokenizers`）保持原样。
+- `v19.4.4` 补丁基于 tag `v19.4.4` rebase，必须对其通过 `git apply --check`；核对点：保留 `rust-version` 1.100 降级与 `trim-paths` 移除，`dbus_rt` 仍仅 Linux 编译并把 `desktop`/`clipboard` 在 Android 关闭，`arboard` 仅作非 Android 依赖，Android 按 Linux 走 PTY 路径并使用本地 `CLOSE_RANGE_CLOEXEC` 常量。上游 19.4.0 新增的 workspace 依赖（`aho-corasick`、`prost`、`tokenizers`）保持原样；上游 19.4.4 新增的 workspace 依赖（`uuid`、`two-face`）保持原样。
 - 本地最低检查：Cargo 1.100 的 `cargo metadata` 能接受打过补丁的配置；不得引入 Linux/glibc 假设。
 - 当前 `v19.3.0` 补丁的具体处理：移除 Cargo 不稳定的 `trim-paths` profile 键；为 `env_var_value` 补充 Android cfg；Android 按 Linux 走 PTY 路径并使用本地 `CLOSE_RANGE_CLOEXEC` 常量。这些是未来 rebase 的核对点，不是 changelog。
 

@@ -11,9 +11,10 @@ on:
       patch_version:
         description: Android patch version to apply
         required: true
-        default: "19.4.0"
+        default: "19.4.4"
         type: choice
         options:
+          - "19.4.4"
           - "19.4.0"
           - "19.3.0"
           - "19.2.1"
@@ -260,6 +261,21 @@ jobs:
             file "$ADDON" | grep -q 'ARM aarch64'
             readelf -h "$ADDON" | grep -q 'AArch64'
           fi
+
+      - name: Verify Bionic linkage and 16 KiB alignment
+        run: |
+          set -euo pipefail
+          readelf -d "$ADDON" | grep -q '\[libc\.so\]' || { echo "::error::addon is not linked against Bionic libc.so"; exit 1; }
+          if readelf -d "$ADDON" | grep -q 'libc\.so\.6'; then
+            echo "::error::addon is linked against glibc libc.so.6"
+            exit 1
+          fi
+          while read -r align; do
+            if (( align < 0x4000 )); then
+              echo "::error::PT_LOAD alignment $align is below 16 KiB"
+              exit 1
+            fi
+          done < <(readelf -lW "$ADDON" | awk '$1 == "LOAD" { print $NF }')
 
       - name: Build provenance
         env:

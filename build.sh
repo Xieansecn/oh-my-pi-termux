@@ -11,8 +11,8 @@ readonly BIONIC_ERR='requires native Termux/Android arm64 with Bionic libc (not 
 ROOT="$(cd "$(dirname "$0")" && pwd -P)"
 # Product source; override UPSTREAM_REPO for a fork that carries the same patch.
 UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/can1357/oh-my-pi.git}"
-# Bundled patch targets v19.4.0; override UPSTREAM_REF only for a matching ref.
-UPSTREAM_REF="${UPSTREAM_REF:-v19.4.0}"
+# Bundled patch targets v19.4.4; override UPSTREAM_REF only for a matching ref.
+UPSTREAM_REF="${UPSTREAM_REF:-v19.4.4}"
 # Patch version defaults to the ref tag without its leading `v`; override for a non-tag ref.
 PATCH_VERSION="${PATCH_VERSION:-${UPSTREAM_REF#v}}"
 # Repo-local build cache keeps rebuilds idempotent; override SRC to share a checkout.
