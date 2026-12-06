@@ -25,6 +25,7 @@
 - 失败统一用一行 `die` 报错并非零退出；安装失败条目先行尾标 `failed`，随后 `die`。
 - `build.sh` 只产出 `.node`，不安装；`patch.sh` 只安装，不构建。
 - 两个脚本都执行 Bionic 守卫：原生 Termux/Android arm64、`PREFIX`、`uname`、`getprop` ABI、`/system/bin/linker64`、Bun ELF interpreter；不满足时只输出一行错误退出。
+- Bionic 守卫只在 `lib/bionic.sh` 维护，两个脚本 source 它。
 - 两个脚本的包解析/版本读取 bun 调用（`resolve_dirs`、`check_versions`、`verify`）不得重定向 stderr，保留原始错误便于排查；Bionic 守卫内的重定向有意保留，以保证守卫失败只输出一行错误。
 
 ## build.sh
@@ -59,7 +60,7 @@
 
 ## GitHub Actions
 
-- 使用 `workflow_dispatch` 手动触发；仅 `patch_version`、`upstream_repo`、`upstream_ref`、`android_platform`、`src_dir`、`out_dir` 可覆盖。
+- 使用 `workflow_dispatch` 手动触发；仅 `patch_version`、`upstream_repo`、`upstream_ref`、`src_dir`、`out_dir` 可覆盖。
 - `upstream_repo` 接受 `owner/repo` 或 GitHub URL；先归一化为 `owner/repo` 再传给 `actions/checkout`。
 - `patch_version` 是 choice，决定补丁文件；`upstream_ref` 为空时取 `v<patch_version>`，非空时必须一致。目标 triple 是产品常量，不是输入。
 - 固定 Bun 1.4.5、Rust 1.100.0、NDK r30、API 24 与 16 KiB ELF 对齐；来源信息写入 run summary。

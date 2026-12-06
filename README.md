@@ -38,6 +38,7 @@ This repo only provides the Termux patch and build/install scripts; it does not 
 - 原生 Termux，Android arm64。
 - omp CLI、natives 包与 addon 三者版本一致。
 - Bun >= 1.4.4（已在 1.4.5 验证）。
+- 安装 addon 需要 `file`。
 
 <a id="zh-artifact"></a>
 
@@ -77,6 +78,8 @@ CLI、natives 包与 addon 的版本戳必须一致。`patch.sh` 是仓库根目
 
 ### 本地构建
 
+本地构建需要 Rust 1.100、`@napi-rs/cli@3.7.2`，以及 `pkg install git binutils llvm file`；`napi` 不在 `PATH` 时用 `NAPI` 指定。
+
 ```bash
 ./build.sh
 ```
@@ -95,7 +98,6 @@ CLI、natives 包与 addon 的版本戳必须一致。`patch.sh` 是仓库根目
 | 输入 | 默认值 |
 | --- | --- |
 | `upstream_repo` | `can1357/oh-my-pi` |
-| `android_platform` | `android-24` |
 | `src_dir` | `src` |
 | `out_dir` | `src/packages/natives/native/android-build` |
 
@@ -120,6 +122,7 @@ MIT，见 [LICENSE](LICENSE)。
 - Native Termux on Android arm64.
 - Matching omp CLI, natives package, and addon versions.
 - Bun >= 1.4.4 (verified on 1.4.5).
+- Installing the addon needs `file`.
 
 <a id="en-artifact"></a>
 
@@ -161,6 +164,8 @@ The version stamps of the CLI, natives package, and addon must match. `patch.sh`
 
 ### Build
 
+Building needs Rust 1.100, `@napi-rs/cli@3.7.2`, and `pkg install git binutils llvm file`; set `NAPI` if `napi` is not on `PATH`.
+
 ```bash
 ./build.sh
 ```
@@ -179,7 +184,6 @@ Trigger manually with `workflow_dispatch`.
 | Input | Default |
 | --- | --- |
 | `upstream_repo` | `can1357/oh-my-pi` |
-| `android_platform` | `android-24` |
 | `src_dir` | `src` |
 | `out_dir` | `src/packages/natives/native/android-build` |
 

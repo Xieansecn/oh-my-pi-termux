@@ -6,9 +6,11 @@ die() {
 	exit 1
 }
 
-readonly BIONIC_ERR='requires native Termux/Android arm64 with Bionic libc (not Linux/glibc, macOS, proot, or non-arm64)'
-
-ROOT="$(cd "$(dirname "$0")" && pwd -P)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+if [[ ! -f "$ROOT/lib/bionic.sh" ]]; then
+	die "missing $ROOT/lib/bionic.sh; run build.sh from a complete checkout of this repository"
+fi
+source "$ROOT/lib/bionic.sh"
 # Product source; override UPSTREAM_REPO for a fork that carries the same patch.
 UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/can1357/oh-my-pi.git}"
 # Bundled patch targets v19.4.5; override UPSTREAM_REF only for a matching ref.
@@ -17,14 +19,8 @@ UPSTREAM_REF="${UPSTREAM_REF:-v19.4.5}"
 PATCH_VERSION="${PATCH_VERSION:-${UPSTREAM_REF#v}}"
 # Repo-local build cache keeps rebuilds idempotent; override SRC to share a checkout.
 SRC="${SRC:-$ROOT/.build/oh-my-pi}"
-# Explicit NAPI wins; PATH shim is next on Termux, then the known cached tool path.
-if [[ -z "${NAPI:-}" ]]; then
-	if command -v napi >/dev/null 2>&1; then
-		NAPI="$(command -v napi)"
-	else
-		NAPI="$HOME/.cache/omp-android/tools/node_modules/.bin/napi"
-	fi
-fi
+# Explicit NAPI wins; otherwise use the napi on PATH.
+NAPI="${NAPI:-$(command -v napi || true)}"
 # Derived from SRC so one override moves source and output; override OUT independently if needed.
 OUT="${OUT:-$SRC/packages/natives/native/android-build}"
 # Shipped with this repo; older versions stay alongside for reproducible builds.
@@ -62,7 +58,7 @@ Environment overrides:
   UPSTREAM_REF        Branch or tag to build (default: $UPSTREAM_REF)
   PATCH_VERSION       Patch version selected from patches/ (default: $PATCH_VERSION, from UPSTREAM_REF without a leading v)
   SRC                 Source checkout directory (default: $SRC)
-  NAPI                napi CLI executable (default: $NAPI)
+  NAPI                napi CLI executable (default: napi from PATH)
   OUT                 Output directory (default: $OUT)
 
 Examples:
@@ -96,17 +92,26 @@ parse_args() {
 }
 
 preflight() {
-	local tool p missing=() available=()
-	if [[ ! -x "$NAPI" ]]; then
-		die "napi is not executable: $NAPI; set NAPI=/path/to/napi or install @napi-rs/cli (npm install -g @napi-rs/cli)"
+	local tool p missing=() available=() napi_version
+	if [[ -z "$NAPI" ]]; then
+		die "napi not found in PATH; set NAPI=/path/to/napi or install @napi-rs/cli (bun add -g @napi-rs/cli@3.7.2)"
 	fi
-	for tool in git bun llvm-strip file readelf; do
+	if [[ ! -x "$NAPI" ]]; then
+		die "napi is not executable: $NAPI; set NAPI=/path/to/napi or install @napi-rs/cli (bun add -g @napi-rs/cli@3.7.2)"
+	fi
+	if ! napi_version=$("$NAPI" --version 2>&1 | head -n 1); then
+		die "cannot run napi --version: $NAPI; install @napi-rs/cli@3.7.2 (bun add -g @napi-rs/cli@3.7.2)"
+	fi
+	if [[ ! "$napi_version" =~ ^3\. ]]; then
+		die "napi 3.x required, found '$napi_version' from $NAPI; install @napi-rs/cli@3.7.2 (bun add -g @napi-rs/cli@3.7.2)"
+	fi
+	for tool in git bun llvm-strip file readelf cargo rustc; do
 		if ! command -v "$tool" >/dev/null 2>&1; then
 			missing+=("$tool")
 		fi
 	done
 	if ((${#missing[@]})); then
-		die "missing required tools: ${missing[*]}; install with: pkg install git binutils llvm file (Bun: https://bun.sh)"
+		die "missing required tools: ${missing[*]}; install with: pkg install git binutils llvm file rust (Bun: https://bun.sh)"
 	fi
 	if [[ ! -f "$PATCH" ]]; then
 		for p in "$ROOT"/patches/android-bionic-build-v*.patch; do
@@ -118,77 +123,8 @@ preflight() {
 	fi
 }
 
-# Rejects Linux/glibc, macOS, proot and non-arm64 hosts.
-require_bionic() {
-	local prefix platform arch kernel abi linker bun_path bun_info
-	if [[ -z "${PREFIX:-}" ]]; then
-		die "$BIONIC_ERR"
-	fi
-	if ! prefix=$(readlink -f "$PREFIX" 2>/dev/null); then
-		die "$BIONIC_ERR"
-	fi
-	case "$prefix" in
-		/data/data/*/files/usr|/data/user/0/*/files/usr) ;;
-		*) die "$BIONIC_ERR" ;;
-	esac
-	if ! platform=$(bun -e 'process.stdout.write(process.platform)' 2>/dev/null); then
-		die "$BIONIC_ERR"
-	fi
-	if [[ "$platform" != android ]]; then
-		die "$BIONIC_ERR"
-	fi
-	if ! arch=$(bun -e 'process.stdout.write(process.arch)' 2>/dev/null); then
-		die "$BIONIC_ERR"
-	fi
-	if [[ "$arch" != arm64 ]]; then
-		die "$BIONIC_ERR"
-	fi
-	if ! kernel=$(uname -o 2>/dev/null); then
-		die "$BIONIC_ERR"
-	fi
-	if [[ "$kernel" != Android ]]; then
-		die "$BIONIC_ERR"
-	fi
-	if ! command -v getprop >/dev/null 2>&1; then
-		die "$BIONIC_ERR"
-	fi
-	if ! abi=$(getprop ro.product.cpu.abi 2>/dev/null); then
-		die "$BIONIC_ERR"
-	fi
-	if [[ "$abi" != arm64-v8a ]]; then
-		die "$BIONIC_ERR"
-	fi
-	if [[ ! -e /system/bin/linker64 ]]; then
-		die "$BIONIC_ERR"
-	fi
-	if ! linker=$(readlink -f /system/bin/linker64 2>/dev/null) || [[ ! -x "$linker" ]]; then
-		die "$BIONIC_ERR"
-	fi
-	if ! bun_path=$(command -v bun 2>/dev/null); then
-		die "$BIONIC_ERR"
-	fi
-	if ! bun_path=$(readlink -f "$bun_path" 2>/dev/null); then
-		die "$BIONIC_ERR"
-	fi
-	if ! bun_info=$(file -b -L "$bun_path" 2>/dev/null); then
-		die "$BIONIC_ERR"
-	fi
-	case "$bun_info" in
-		*"ELF 64-bit LSB"*) ;;
-		*) die "$BIONIC_ERR" ;;
-	esac
-	case "$bun_info" in
-		*"ARM aarch64"*) ;;
-		*) die "$BIONIC_ERR" ;;
-	esac
-	case "$bun_info" in
-		*"/system/bin/linker64"*|*"/apex/com.android.runtime/bin/linker64"*) ;;
-		*) die "$BIONIC_ERR" ;;
-	esac
-}
-
 fetch_source() {
-	local head ref
+	local head ref head_full origin target
 	if [[ -d "$SRC" ]]; then
 		if ! git -C "$SRC" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 			die "source path exists but is not a git worktree: $SRC; remove it or set SRC to another directory"
@@ -197,6 +133,16 @@ fetch_source() {
 		ref=$(git -C "$SRC" rev-parse --abbrev-ref HEAD 2>/dev/null) || ref=unknown
 		if [[ "$ref" == HEAD ]]; then
 			ref=$(git -C "$SRC" describe --tags --always 2>/dev/null) || ref=detached
+		fi
+		if ! origin=$(git -C "$SRC" remote get-url origin 2>/dev/null); then
+			origin="(no origin)"
+		fi
+		if ! target=$(git -C "$SRC" rev-parse --verify --quiet "$UPSTREAM_REF^{commit}" 2>/dev/null); then
+			die "checkout at $SRC does not contain $UPSTREAM_REF; remove $SRC or set SRC to a fresh directory"
+		fi
+		head_full=$(git -C "$SRC" rev-parse HEAD)
+		if [[ "$origin" != "$UPSTREAM_REPO" || "$head_full" != "$target" ]]; then
+			die "checkout at $SRC is $origin at $head, not $UPSTREAM_REPO at $UPSTREAM_REF; remove $SRC or set SRC to a fresh directory"
 		fi
 		printf 'build.sh: reusing checkout %s (HEAD %s, ref %s)\n' "$SRC" "$head" "$ref"
 		return
@@ -341,4 +287,6 @@ main() {
 	printf '%s\n' "$(readlink -f "$ADDON")"
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+	main "$@"
+fi

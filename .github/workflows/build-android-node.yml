@@ -24,11 +24,6 @@ on:
         required: false
         default: ""
         type: string
-      android_platform:
-        description: Android platform (e.g. android-24)
-        required: false
-        default: android-24
-        type: string
       src_dir:
         description: Workspace-relative path for the upstream checkout
         required: false
@@ -47,6 +42,7 @@ env:
   # NDK r30 LTS is pinned for reproducible cross builds.
   ANDROID_NDK_VERSION: 30.0.16248370
   TARGET_TRIPLE: aarch64-linux-android
+  ANDROID_PLATFORM: android-24
   RUSTUP_TOOLCHAIN: 1.100.0
   ANDROID_STL: c++_static
   CMAKE_POLICY_VERSION_MINIMUM: "3.5"
@@ -57,7 +53,52 @@ env:
   CARGO_BUILD_JOBS: "2"
 
 jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check script contract and version gate
+        run: |
+          set -euo pipefail
+          bash -n build.sh patch.sh lib/bionic.sh
+          ./build.sh --help >/dev/null
+          ./patch.sh --help >/dev/null
+          for args in "--bogus" "extra"; do
+            if ./build.sh $args >/dev/null 2>&1; then echo "build.sh $args must fail"; exit 1; fi
+          done
+          if ./patch.sh --bogus >/dev/null 2>&1; then echo "patch.sh --bogus must fail"; exit 1; fi
+          if ./patch.sh a b >/dev/null 2>&1; then echo "patch.sh a b must fail"; exit 1; fi
+          if ./patch.sh >/dev/null 2>&1; then echo "patch.sh without addon must fail"; exit 1; fi
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir -p "$tmp/bin" "$tmp/cli" "$tmp/pkg"
+          printf '{"version":"1.0.0"}' > "$tmp/cli/package.json"
+          printf '{"version":"1.0.0"}' > "$tmp/pkg/package.json"
+          : > "$tmp/addon.node"
+          cat > "$tmp/bin/bun" <<'EOF'
+          #!/usr/bin/env bash
+          case "${*: -1}" in
+            */cli/package.json) printf '%s' "${FAKE_CLI_VERSION:?}" ;;
+            */pkg/package.json) printf '%s' "${FAKE_PKG_VERSION:?}" ;;
+            *.node) printf '%s' "${FAKE_ADDON_VERSION:?}" ;;
+            *) echo "unexpected bun invocation: $*" >&2; exit 9 ;;
+          esac
+          EOF
+          chmod +x "$tmp/bin/bun"
+          if ( export PATH="$tmp/bin:$PATH" FAKE_CLI_VERSION=1.0.0 FAKE_PKG_VERSION=1.0.0 FAKE_ADDON_VERSION=2.0.0
+               source ./patch.sh
+               CLI_ROOT="$tmp/cli" PKG_ROOT="$tmp/pkg" ADDON="$tmp/addon.node"
+               check_versions ) 2>"$tmp/err"; then
+            echo "mismatched addon must be rejected"
+            exit 1
+          fi
+          grep -q 'version mismatch: CLI 1.0.0, natives 1.0.0, addon 2.0.0' "$tmp/err"
+          ( export PATH="$tmp/bin:$PATH" FAKE_CLI_VERSION=1.0.0 FAKE_PKG_VERSION=1.0.0 FAKE_ADDON_VERSION=1.0.0
+            source ./patch.sh
+            CLI_ROOT="$tmp/cli" PKG_ROOT="$tmp/pkg" ADDON="$tmp/addon.node"
+            check_versions )
   build:
+    needs: contract
     runs-on: ubuntu-24.04
     steps:
       - name: Validate inputs
@@ -65,12 +106,11 @@ jobs:
           UPSTREAM_REPO: ${{ inputs.upstream_repo }}
           UPSTREAM_REF: ${{ inputs.upstream_ref }}
           PATCH_VERSION: ${{ inputs.patch_version }}
-          ANDROID_PLATFORM: ${{ inputs.android_platform }}
           SRC_DIR: ${{ inputs.src_dir }}
           OUT_DIR: ${{ inputs.out_dir }}
         run: |
           set -euo pipefail
-          for name in UPSTREAM_REPO PATCH_VERSION TARGET_TRIPLE ANDROID_PLATFORM SRC_DIR OUT_DIR; do
+          for name in UPSTREAM_REPO PATCH_VERSION SRC_DIR OUT_DIR; do
             if [[ -z "${!name:-}" ]]; then
               echo "::error::$name is required"
               exit 1
@@ -123,10 +163,10 @@ jobs:
           fi
           echo "UPSTREAM_REPO_SLUG=$repo" >> "$GITHUB_ENV"
       - name: Checkout this repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Checkout upstream source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: ${{ env.UPSTREAM_REPO_SLUG }}
           ref: ${{ inputs.upstream_ref || format('v{0}', inputs.patch_version) }}
@@ -145,7 +185,7 @@ jobs:
         run: git -C "$SRC_DIR" diff --check
 
       - name: Setup Bun 1.4.5
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.5
 
@@ -159,7 +199,6 @@ jobs:
         run: |
           set -euo pipefail
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target "$TARGET_TRIPLE"
-          rustup target add --toolchain "$RUSTUP_TOOLCHAIN" "$TARGET_TRIPLE"
           rustc --version
 
       - name: Install and pin Android NDK
@@ -184,8 +223,6 @@ jobs:
           EOF
 
       - name: Preflight Android NDK
-        env:
-          ANDROID_PLATFORM: ${{ inputs.android_platform }}
         run: |
           set -euo pipefail
           : "${ANDROID_NDK_HOME:?ANDROID_NDK_HOME is required}"
@@ -196,19 +233,7 @@ jobs:
           fi
           PROPERTIES="$ANDROID_NDK_HOME/source.properties"
           grep -Fqx "Pkg.Revision = $ANDROID_NDK_VERSION" "$PROPERTIES" || { echo "::error::NDK $ANDROID_NDK_VERSION revision not found: $PROPERTIES"; exit 1; }
-          if [[ ! "$ANDROID_PLATFORM" =~ ^android-([0-9]+)$ ]]; then
-            echo "::error::android_platform must be android-<numeric>"
-            exit 1
-          fi
-          API_LEVEL="${BASH_REMATCH[1]}"
-          API_LEVEL_NUM=$((10#$API_LEVEL))
-          if (( API_LEVEL_NUM < 21 || API_LEVEL_NUM > 37 )); then
-            echo "::error::android_platform API level must be in 21..37"
-            exit 1
-          fi
-          if (( API_LEVEL_NUM != 24 )); then
-            echo "::warning::android_platform is $ANDROID_PLATFORM, but NAPI 3.7.2 still forces API 24 for Cargo/TARGET_CC."
-          fi
+          API_LEVEL=24
           NDK_LLVM="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           CLANG="$NDK_LLVM/${TARGET_TRIPLE}${API_LEVEL}-clang"
           CLANGXX="$NDK_LLVM/${TARGET_TRIPLE}${API_LEVEL}-clang++"
@@ -255,6 +280,7 @@ jobs:
           set -euo pipefail
           "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" --strip-unneeded "$ADDON"
           bun "$SRC_DIR/scripts/stamp-native-version.ts" "$ADDON"
+          grep -aFq "PI_NATIVES_VERSION_STAMP:$PATCH_VERSION" "$ADDON" || { echo "::error::addon does not carry version stamp $PATCH_VERSION"; exit 1; }
           file "$ADDON"
           file "$ADDON" | grep -q 'ELF .* shared object'
           readelf -h "$ADDON" | grep -q 'ELF'
@@ -280,7 +306,6 @@ jobs:
 
       - name: Build provenance
         env:
-          ANDROID_PLATFORM: ${{ inputs.android_platform }}
           PATCH_VERSION: ${{ inputs.patch_version }}
           UPSTREAM_REF: ${{ inputs.upstream_ref || format('v{0}', inputs.patch_version) }}
         run: |
@@ -289,6 +314,10 @@ jobs:
           UPSTREAM_COMMIT=$(git -C "$SRC_DIR" rev-parse HEAD)
           PATCH_BLOB_SHA=$(git hash-object "$PATCH_FILE_ABS")
           EFFECTIVE_VERSION=$(bun -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")).version)' "$SRC_DIR/packages/natives/package.json")
+          if [[ "$EFFECTIVE_VERSION" != "$PATCH_VERSION" ]]; then
+            echo "::error::source package version $EFFECTIVE_VERSION does not match patch_version $PATCH_VERSION"
+            exit 1
+          fi
           RUSTC_VERSION=$(rustc --version)
           NDK_VERSION=$(grep -m1 '^Pkg.Revision' "$ANDROID_NDK_HOME/source.properties" || true)
           {
@@ -307,7 +336,7 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload addon
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: pi_natives.android-arm64.node
           path: ${{ inputs.out_dir }}/pi_natives.android-arm64.node
