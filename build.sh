@@ -13,8 +13,8 @@ fi
 source "$ROOT/lib/bionic.sh"
 # Product source; override UPSTREAM_REPO for a fork that carries the same patch.
 UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/can1357/oh-my-pi.git}"
-# Bundled patch targets v19.6.1; override UPSTREAM_REF only for a matching ref.
-UPSTREAM_REF="${UPSTREAM_REF:-v19.6.1}"
+# Bundled patch targets v19.8.1; override UPSTREAM_REF only for a matching ref.
+UPSTREAM_REF="${UPSTREAM_REF:-v19.8.1}"
 # Patch version defaults to the ref tag without its leading `v`; override for a non-tag ref.
 PATCH_VERSION="${PATCH_VERSION:-${UPSTREAM_REF#v}}"
 # Repo-local build cache keeps rebuilds idempotent; override SRC to share a checkout.
