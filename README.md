@@ -107,7 +107,7 @@ CLI、natives 包与 addon 的版本戳必须一致。`patch.sh` 是仓库根目
 
 ### 许可证（License）
 
-MIT，见 [LICENSE](LICENSE)。
+MITNC-1.0（MIT + NO CLAUDE），见 [LICENSE](LICENSE)。
 
 ---
 
@@ -193,7 +193,7 @@ The workflow pins Android NDK r30, API 24, and 16 KiB alignment, and uploads onl
 
 ### License
 
-MIT, see [LICENSE](LICENSE).
+MITNC-1.0 (MIT + NO CLAUDE), see [LICENSE](LICENSE).
 
 ---
 
@@ -205,4 +205,4 @@ _made for Termux on Android_
 - [Upstream changelog](https://github.com/can1357/oh-my-pi/blob/main/packages/coding-agent/CHANGELOG.md)
 - [Termux repo](https://github.com/Xieansecn/oh-my-pi-termux)
 - [Workflow](https://github.com/Xieansecn/oh-my-pi-termux/actions/workflows/build-android-node.yml)
-- [MIT LICENSE](LICENSE)
+- [MITNC-1.0 LICENSE](LICENSE)
