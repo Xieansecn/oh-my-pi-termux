@@ -21,26 +21,18 @@ on:
           - "19.8.2"
           - "19.8.1"
           - "19.6.1"
-          - "19.4.11"
-          - "19.4.8"
-          - "19.4.7"
-          - "19.4.5"
-          - "19.4.4"
-          - "19.4.0"
-          - "19.3.0"
-          - "19.2.1"
       upstream_ref:
         description: Upstream oh-my-pi ref (empty uses v<patch_version>)
         required: false
         default: ""
         type: string
       src_dir:
-        description: Workspace-relative path for the upstream checkout
+        description: Workspace-relative path for the upstream checkout (no absolute path or '..')
         required: false
         default: src
         type: string
       out_dir:
-        description: Workspace-relative path for the build output
+        description: Workspace-relative path for the build output (no absolute path or '..')
         required: false
         default: src/packages/natives/native/android-build
         type: string
@@ -143,14 +135,17 @@ jobs:
           echo "PATCH_FILE_ABS=$patch" >> "$GITHUB_ENV"
           echo "UPSTREAM_REF=$UPSTREAM_REF" >> "$GITHUB_ENV"
           echo "PATCH_VERSION=$PATCH_VERSION" >> "$GITHUB_ENV"
-          case "$SRC_DIR" in
-            /*) ;;
-            *) SRC_DIR="$GITHUB_WORKSPACE/$SRC_DIR" ;;
-          esac
-          case "$OUT_DIR" in
-            /*) ;;
-            *) OUT_DIR="$GITHUB_WORKSPACE/$OUT_DIR" ;;
-          esac
+          for name in SRC_DIR OUT_DIR; do
+            value="${!name}"
+            case "$value" in
+              ""|/*|.|..|../*|*/..|*/../*)
+                echo "::error::$name must be a workspace-relative path without absolute paths or '..'"
+                exit 1
+                ;;
+            esac
+          done
+          SRC_DIR="$GITHUB_WORKSPACE/$SRC_DIR"
+          OUT_DIR="$GITHUB_WORKSPACE/$OUT_DIR"
           echo "SRC_DIR=$SRC_DIR" >> "$GITHUB_ENV"
           echo "OUT=$OUT_DIR" >> "$GITHUB_ENV"
           echo "ADDON=$OUT_DIR/pi_natives.android-arm64.node" >> "$GITHUB_ENV"

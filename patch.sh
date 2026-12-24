@@ -197,11 +197,11 @@ main() {
 	need_native
 	cd "$ROOT"
 	resolve_dirs
-	printf 'patch.sh: addon        %s\n' "$ADDON"
-	printf 'patch.sh: source dir   %s\n' "$NATIVE_DIR"
-	printf 'patch.sh: cli root     %s\n' "$CLI_ROOT"
+	printf 'patch.sh: addon %s\n' "$ADDON"
+	printf 'patch.sh: source dir %s\n' "$NATIVE_DIR"
+	printf 'patch.sh: cli root %s\n' "$CLI_ROOT"
 	printf 'patch.sh: natives root %s\n' "$PKG_ROOT"
-	printf 'patch.sh: install dir  %s\n' "$INSTALL_DIR"
+	printf 'patch.sh: install dir %s\n' "$INSTALL_DIR"
 	check_inputs
 	check_versions
 	install_all

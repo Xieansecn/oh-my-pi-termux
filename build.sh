@@ -23,7 +23,7 @@ SRC="${SRC:-$ROOT/.build/oh-my-pi}"
 NAPI="${NAPI:-$(command -v napi || true)}"
 # Derived from SRC so one override moves source and output; override OUT independently if needed.
 OUT="${OUT:-$SRC/packages/natives/native/android-build}"
-# Shipped with this repo; older versions stay alongside for reproducible builds.
+# Shipped with this repo; override PATCH_VERSION only for another retained patch.
 PATCH="$ROOT/patches/android-bionic-build-v${PATCH_VERSION}.patch"
 # Product artifact filename in OUT; derived from OUT.
 ADDON="$OUT/pi_natives.android-arm64.node"
@@ -63,7 +63,7 @@ Environment overrides:
 
 Examples:
   ./build.sh
-  UPSTREAM_REF=v19.2.1 ./build.sh
+  UPSTREAM_REF=v19.8.13 ./build.sh
   SRC=~/src/oh-my-pi OUT=~/out ./build.sh
 
 On success the artifact absolute path is printed as the last line.

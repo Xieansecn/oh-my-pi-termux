@@ -50,7 +50,7 @@ This repo only provides the Termux patch and build/install scripts; it does not 
 
 ### 补丁版本
 
-默认使用 `patches/android-bionic-build-v19.8.14.patch`；旧版 `patches/android-bionic-build-v19.8.13.patch`、`patches/android-bionic-build-v19.8.11.patch`、`patches/android-bionic-build-v19.8.6.patch`、`patches/android-bionic-build-v19.8.2.patch`、`patches/android-bionic-build-v19.8.1.patch`、`patches/android-bionic-build-v19.6.1.patch`、`patches/android-bionic-build-v19.4.11.patch`、`patches/android-bionic-build-v19.4.8.patch`、`patches/android-bionic-build-v19.4.7.patch`、`patches/android-bionic-build-v19.4.5.patch`、`patches/android-bionic-build-v19.4.4.patch`、`patches/android-bionic-build-v19.4.0.patch`、`patches/android-bionic-build-v19.3.0.patch` 与 `patches/android-bionic-build-v19.2.1.patch` 仍保留。
+默认使用 `patches/android-bionic-build-v19.8.14.patch`；旧版 `patches/android-bionic-build-v19.8.13.patch`、`patches/android-bionic-build-v19.8.11.patch`、`patches/android-bionic-build-v19.8.6.patch`、`patches/android-bionic-build-v19.8.2.patch`、`patches/android-bionic-build-v19.8.1.patch` 与 `patches/android-bionic-build-v19.6.1.patch` 仍保留。
 
 <a id="zh-install"></a>
 
@@ -84,7 +84,7 @@ CLI、natives 包与 addon 的版本戳必须一致。`patch.sh` 是仓库根目
 ./build.sh
 ```
 
-可用环境变量覆盖：`UPSTREAM_REPO`、`UPSTREAM_REF`、`PATCH_VERSION`、`SRC`、`NAPI`、`OUT`。`PATCH_VERSION` 默认取 `UPSTREAM_REF` 去掉前缀 `v`。例如 `UPSTREAM_REF=v19.2.1 ./build.sh` 会使用保留的旧补丁。脚本结束会打印产物的绝对路径。查看用法与环境变量默认值：`./build.sh --help`。无参数执行会先确认是否构建（默认 N）；非交互环境需加 `--yes`，例如 `./build.sh --yes`。
+可用环境变量覆盖：`UPSTREAM_REPO`、`UPSTREAM_REF`、`PATCH_VERSION`、`SRC`、`NAPI`、`OUT`。`PATCH_VERSION` 默认取 `UPSTREAM_REF` 去掉前缀 `v`。例如 `UPSTREAM_REF=v19.8.13 ./build.sh` 会使用保留的旧补丁。脚本结束会打印产物的绝对路径。查看用法与环境变量默认值：`./build.sh --help`。无参数执行会先确认是否构建（默认 N）；非交互环境需加 `--yes`，例如 `./build.sh --yes`。
 
 <a id="zh-actions"></a>
 
@@ -92,7 +92,7 @@ CLI、natives 包与 addon 的版本戳必须一致。`patch.sh` 是仓库根目
 
 手动触发 `workflow_dispatch`。
 
-- `patch_version`：必选，`19.8.14`（默认）、`19.8.13`、`19.8.11`、`19.8.6`、`19.8.2`、`19.8.1`、`19.6.1`、`19.4.11`、`19.4.8`、`19.4.7`、`19.4.5`、`19.4.4`、`19.4.0`、`19.3.0` 或 `19.2.1`。
+- `patch_version`：必选，`19.8.14`（默认）、`19.8.13`、`19.8.11`、`19.8.6`、`19.8.2`、`19.8.1` 或 `19.6.1`。
 - `upstream_ref`：留空时按 `v<patch_version>` 推导；非空时必须与之一致。
 
 | 输入 | 默认值 |
@@ -134,7 +134,7 @@ Binaries are not committed. Download `pi_natives.android-arm64.node` from GitHub
 
 ### Patch versions
 
-The default is `patches/android-bionic-build-v19.8.14.patch`; the older `patches/android-bionic-build-v19.8.13.patch`, `patches/android-bionic-build-v19.8.11.patch`, `patches/android-bionic-build-v19.8.6.patch`, `patches/android-bionic-build-v19.8.2.patch`, `patches/android-bionic-build-v19.8.1.patch`, `patches/android-bionic-build-v19.6.1.patch`, `patches/android-bionic-build-v19.4.11.patch`, `patches/android-bionic-build-v19.4.8.patch`, `patches/android-bionic-build-v19.4.7.patch`, `patches/android-bionic-build-v19.4.5.patch`, `patches/android-bionic-build-v19.4.4.patch`, `patches/android-bionic-build-v19.4.0.patch`, `patches/android-bionic-build-v19.3.0.patch`, and `patches/android-bionic-build-v19.2.1.patch` are retained.
+The default is `patches/android-bionic-build-v19.8.14.patch`; the older `patches/android-bionic-build-v19.8.13.patch`, `patches/android-bionic-build-v19.8.11.patch`, `patches/android-bionic-build-v19.8.6.patch`, `patches/android-bionic-build-v19.8.2.patch`, `patches/android-bionic-build-v19.8.1.patch`, and `patches/android-bionic-build-v19.6.1.patch` are retained.
 
 <a id="en-install"></a>
 
@@ -170,7 +170,7 @@ Building needs Rust 1.100, `@napi-rs/cli@3.7.2`, and `pkg install git binutils l
 ./build.sh
 ```
 
-Optional environment overrides: `UPSTREAM_REPO`, `UPSTREAM_REF`, `PATCH_VERSION`, `SRC`, `NAPI`, `OUT`. `PATCH_VERSION` defaults to `UPSTREAM_REF` without the leading `v`. For example, `UPSTREAM_REF=v19.2.1 ./build.sh` uses the retained old patch. The script prints the absolute artifact path when done. For usage and environment defaults, run `./build.sh --help`. Without `--yes`, it asks for confirmation before cloning or building (default No); non-interactive runs must pass `--yes`, e.g. `./build.sh --yes`.
+Optional environment overrides: `UPSTREAM_REPO`, `UPSTREAM_REF`, `PATCH_VERSION`, `SRC`, `NAPI`, `OUT`. `PATCH_VERSION` defaults to `UPSTREAM_REF` without the leading `v`. For example, `UPSTREAM_REF=v19.8.13 ./build.sh` uses the retained old patch. The script prints the absolute artifact path when done. For usage and environment defaults, run `./build.sh --help`. Without `--yes`, it asks for confirmation before cloning or building (default No); non-interactive runs must pass `--yes`, e.g. `./build.sh --yes`.
 
 <a id="en-actions"></a>
 
@@ -178,7 +178,7 @@ Optional environment overrides: `UPSTREAM_REPO`, `UPSTREAM_REF`, `PATCH_VERSION`
 
 Trigger manually with `workflow_dispatch`.
 
-- `patch_version`: required, `19.8.14` (default), `19.8.13`, `19.8.11`, `19.8.6`, `19.8.2`, `19.8.1`, `19.6.1`, `19.4.11`, `19.4.8`, `19.4.7`, `19.4.5`, `19.4.4`, `19.4.0`, `19.3.0`, or `19.2.1`.
+- `patch_version`: required, `19.8.14` (default), `19.8.13`, `19.8.11`, `19.8.6`, `19.8.2`, `19.8.1`, or `19.6.1`.
 - `upstream_ref`: when empty, derived as `v<patch_version>`; when set, it must match.
 
 | Input | Default |
