@@ -11,9 +11,10 @@ on:
       patch_version:
         description: Android patch version to apply
         required: true
-        default: "19.8.13"
+        default: "19.8.14"
         type: choice
         options:
+          - "19.8.14"
           - "19.8.13"
           - "19.8.11"
           - "19.8.6"
